@@ -13,3 +13,5 @@ These are transferred into the slowest update frequency descriptor table in the 
 
 These sets are a recommendation. I.e. you can put all your parameters into set 0, and it will change every frame. It will work, but require a little more cpu overhead.
 
+You don't need to specify the descriptor set in cmdBindDescriptors.
+
