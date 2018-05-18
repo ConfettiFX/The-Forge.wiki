@@ -1,4 +1,4 @@
-Descriptor Management
+# Descriptor Management
 In The Forge, we let the user mark a descriptor in shader code as static or dynamic
 * (DESCRIPTOR_UPDATE_FREQ_NONE) space0 / set=0 - Descriptors static
 * (DESCRIPTOR_UPDATE_FREQ_LOW) space1 / set=1 - Descriptors updated every frame (camera matrix, frame resources(dt), ...)
