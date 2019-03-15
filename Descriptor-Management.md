@@ -15,10 +15,10 @@ The proposed approach is based on allocating all memory descriptor space at load
 
 
 We built this on top of the descriptor update frequency concept. There are 4 descriptor update frequencies depending on the descriptor binding set / space used:
-0. None: descriptors are static (they should never change)
-1. Frame: descriptors can change at most once per frame
-2. Batch: some descriptors may change sometimes per frame (in batches)
-3. Draw: descriptors are completely dynamic (they always change)
+1. None: descriptors are static (they should never change)
+2. Frame: descriptors can change at most once per frame
+3. Batch: some descriptors may change sometimes per frame (in batches)
+4. Draw: descriptors are completely dynamic (they always change)
 
 
 Descriptor update frequencies
