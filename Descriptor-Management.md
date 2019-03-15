@@ -22,6 +22,7 @@ We built this on top of the descriptor update frequency concept. There are 4 des
 
 
 Descriptor update frequencies
+
 For Frame frequency (1), we only allocate room for 1 descriptor set update, since it should change only once per frame by definition.
 
 For None frequency (0), we allocate room for 1 descriptor set to allocate the initial descriptor update. Theoretically, this should never change. However, it is common that some ‘static’ descriptors may be changed by the runtime. For example, attaching a render target to this frequency that is resized when screen resolution changes. So, in practice, the system allows to change it once per frame to support this behaviour.
@@ -33,12 +34,14 @@ For the Draw (3) frequency set, we consider that they always change, so nothing 
 Batch (2) descriptors are considered semi-dynamic (they may change several times per frame but not always). In this case, the system checks the descriptor set hash of the input parameters and only update those descriptors that are different. We do a dictionary lookup for this.
 
 How Batch (2) and Draw (3) frequencies compare performance wise? 
+
 * Batch (2) descriptors would increase CPU operations (dictionary lookups) but also reduce the amount of descriptor updates. This makes sense for descriptors that do not always change per draw call minimizing descriptor updates.
 * Draw (3) descriptors doesn’t perform any dictionary lookups, but will update all descriptors. This makes sense for descriptors that always change, since we avoid a dictionary lookup.
 
 Trying to update more than the allocated room space will produce a runtime error. Notice that all this room space is triple-buffered to allow for multiple frames in-flight.
 
 Descriptor Binder API
+
 The user only needs to specify the max amount of updates for Batch (2) and Draw (3) frequencies, since None (0) and Frame (1) only allow 1 update per frame by definition.
 
 
