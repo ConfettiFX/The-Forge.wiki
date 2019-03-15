@@ -1,20 +1,21 @@
 Overview
 
 We have designed a descriptor management system with the following objectives in mind:
-Descriptor memory size must adapt to the loaded scene
-No descriptor memory allocations at runtime
-All allocations must happen at load time (or streaming time)
-Scalable to multiple threads
+* Descriptor memory size must adapt to the loaded scene
+* No descriptor memory allocations at runtime
+* All allocations must happen at load time (or streaming time)
+* Scalable to multiple threads
 
 Overall, the apps themselves are now in direct control of update policies. But this also allows the application to have better control over memory footprint overhead, which is something especially important on mobile platforms.
 
 The proposed approach is based on allocating all memory descriptor space at load time. We use shader reflection to determine the right memory size for static descriptors. However, for dynamic descriptors, the required size also depends on how often these descriptors are updated at runtime per frame. Using the new DescriptorBinder API, we can feed the system with this information (basically how many times dynamic descriptors will change per frame).
 
 We built this on top of the descriptor update frequency concept. There are 4 descriptor update frequencies depending on the descriptor binding set / space used:
-None: descriptors are static (they should never change)
-Frame: descriptors can change at most once per frame
-Batch: some descriptors may change sometimes per frame (in batches)
-Draw: descriptors are completely dynamic (they always change)
+0. None: descriptors are static (they should never change)
+1. Frame: descriptors can change at most once per frame
+2. Batch: some descriptors may change sometimes per frame (in batches)
+3. Draw: descriptors are completely dynamic (they always change)
+
 Descriptor update frequencies
 For Frame frequency (1), we only allocate room for 1 descriptor set update, since it should change only once per frame by definition.
 
