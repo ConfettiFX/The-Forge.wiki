@@ -22,14 +22,14 @@ The Microprofiler can be used to time cpu/gpu operations and find performance bo
 * The coloring helps identify the time-taking culprits at a glance.
 * The 50% and 30% thresholds can be changed from #define CRITICAL_COLOR_THRESHOLD and #define WARNING_COLOR_THRESHOLD in ProfilerWidgetsUI.cpp.
 * Plot Mode allows to visualize the spikes and relative behaviors of each timer.
-![MP_Plot_01](Screenshots/MicroProfiler/MP_Plot_01.PNG)
+![MP_Plot_01](https://github.com/ConfettiFX/The-Forge/blob/master/Screenshots/MicroProfiler/MP_Plot_01.PNG)
 * The timers can be selected and deselected for clarity.
 * The amount of frames displayed in this mode can be changed by #define FRAME_HISTORY_LEN in ProfilerWidgetsUI.cpp. 
 * Changing the reference time option allows to zoom/un-zoom on the plots.
-![Zoom](Screenshots/MicroProfiler/Zoom.PNG)
+![Zoom](https://github.com/ConfettiFX/The-Forge/blob/master/Screenshots/MicroProfiler/Zoom.PNG)
 ![UnZoom](Screenshots/MicroProfiler/UnZoom.PNG)
 * Detailed Mode is used to visualize a timeline dump of frames.
-![MP_Detailed_02](Screenshots/MicroProfiler/MP_Detailed_02.PNG)
+![MP_Detailed_02](https://github.com/ConfettiFX/The-Forge/blob/master/Screenshots/MicroProfiler/MP_Detailed_02.PNG)
 * This can be very useful in locating blocks and any misc time that is lost due to poor synchronization.
 * First, select Dump Frames to Detailed View to show desired number of frames.
 * To enable a detail tool-tip of a timer like shown in the image above, just hover over any text in detail mode.
