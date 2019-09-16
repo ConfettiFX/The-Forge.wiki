@@ -27,7 +27,7 @@ The Microprofiler can be used to time cpu/gpu operations and find performance bo
 * The amount of frames displayed in this mode can be changed by #define FRAME_HISTORY_LEN in ProfilerWidgetsUI.cpp. 
 * Changing the reference time option allows to zoom/un-zoom on the plots.
 ![Zoom](https://github.com/ConfettiFX/The-Forge/blob/master/Screenshots/MicroProfiler/Zoom.PNG)
-![UnZoom](Screenshots/MicroProfiler/UnZoom.PNG)
+![UnZoom](https://github.com/ConfettiFX/The-Forge/blob/master/Screenshots/MicroProfiler/UnZoom.PNG)
 * Detailed Mode is used to visualize a timeline dump of frames.
 ![MP_Detailed_02](https://github.com/ConfettiFX/The-Forge/blob/master/Screenshots/MicroProfiler/MP_Detailed_02.PNG)
 * This can be very useful in locating blocks and any misc time that is lost due to poor synchronization.
