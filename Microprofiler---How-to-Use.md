@@ -17,7 +17,7 @@ The Microprofiler can be used to time cpu/gpu operations and find performance bo
 **How to Use**
 * The profiler comes with three modes. Timer, Plot and Detailed mode.
 * Timer Mode Displays all timers that are added to the application. It also displays GPU times calculated by the dedicated GpuProfiler.
-![MP_Timer_01](Screenshots/MicroProfiler/MP_Timer_01.PNG)
+![MP_Timer_01](https://github.com/ConfettiFX/The-Forge/blob/master/Screenshots/MicroProfiler/MP_Timer_01.PNG)
 * Notice that times that are more than 50% and 30% of the reference times are colored red and yellow respectively.
 * The coloring helps identify the time-taking culprits at a glance.
 * The 50% and 30% thresholds can be changed from #define CRITICAL_COLOR_THRESHOLD and #define WARNING_COLOR_THRESHOLD in ProfilerWidgetsUI.cpp.
