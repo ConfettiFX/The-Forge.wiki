@@ -17,19 +17,19 @@ The Microprofiler can be used to time cpu/gpu operations and find performance bo
 **How to Use**
 * The profiler comes with three modes. Timer, Plot and Detailed mode.
 * Timer Mode Displays all timers that are added to the application. It also displays GPU times calculated by the dedicated GpuProfiler.
-![MP_Timer_01](uploads/f07278d2f4b5d7b2b7db334ac7f9ece4/MP_Timer_01.PNG)
+![MP_Timer_01](Screenshots/MicroProfiler/MP_Timer_01.PNG)
 * Notice that times that are more than 50% and 30% of the reference times are colored red and yellow respectively.
 * The coloring helps identify the time-taking culprits at a glance.
 * The 50% and 30% thresholds can be changed from #define CRITICAL_COLOR_THRESHOLD and #define WARNING_COLOR_THRESHOLD in ProfilerWidgetsUI.cpp.
 * Plot Mode allows to visualize the spikes and relative behaviors of each timer.
-![MP_Plot_01](uploads/2abbf068b70e598b3d7fa4ce86cd7062/MP_Plot_01.PNG)
+![MP_Plot_01](Screenshots/MicroProfiler/MP_Plot_01.PNG)
 * The timers can be selected and deselected for clarity.
 * The amount of frames displayed in this mode can be changed by #define FRAME_HISTORY_LEN in ProfilerWidgetsUI.cpp. 
 * Changing the reference time option allows to zoom/un-zoom on the plots.
-![Zoom](uploads/5e568dae2eb1d8b412dfa5a3964e9c76/Zoom.PNG)
-![UnZoom](uploads/35554cd6fdcf6e77111441ac6fa9ed26/UnZoom.PNG)
+![Zoom](Screenshots/MicroProfiler/Zoom.PNG)
+![UnZoom](Screenshots/MicroProfiler/UnZoom.PNG)
 * Detailed Mode is used to visualize a timeline dump of frames.
-![MP_Detailed_02](uploads/90b01d3484376b22f9f6f6e7f64bbd1c/MP_Detailed_02.PNG)
+![MP_Detailed_02](Screenshots/MicroProfiler/MP_Detailed_02.PNG)
 * This can be very useful in locating blocks and any misc time that is lost due to poor synchronization.
 * First, select Dump Frames to Detailed View to show desired number of frames.
 * To enable a detail tool-tip of a timer like shown in the image above, just hover over any text in detail mode.
