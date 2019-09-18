@@ -2,7 +2,7 @@ Shader Translator can be used in following ways:
 
 1.    Install the extension located at `Common_3/ThirdParty/OpenSource/hlslparser/Ext/ShaderTranslator/ShaderTranslator/bin/`. After that, we can directly use it from Visual Studio, which includes just right-clicking shader and it gives the option to Translate Shader.!
 
-[ShaderTranslator](https://github.com/ConfettiFX/The-Forge/blob/master/Screenshots/ShaderTranslator.png)
+![ShaderTranslator](https://github.com/ConfettiFX/The-Forge/blob/master/Screenshots/ShaderTranslator.png)
 
 2.    To use WebInterface open `WebInterface.sln` and run it. It is located at `Common_3/ThirdParty/OpenSource/hlslparser/Web/WebTranslator`. Our WebInterface internally uses `Parser.exe` so before this compile Parser which is located at `Common_3/ThirdParty/OpenSource/hlslparser/Parser`
 
