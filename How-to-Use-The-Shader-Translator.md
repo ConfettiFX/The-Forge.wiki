@@ -6,6 +6,8 @@ Shader Translator can be used in following ways:
 
 2.    To use WebInterface open `WebInterface.sln` and run it. It is located at `Common_3/ThirdParty/OpenSource/hlslparser/Web/WebTranslator`. Our WebInterface internally uses `Parser.exe` so before this compile Parser which is located at `Common_3/ThirdParty/OpenSource/hlslparser/Parser`
 
+![ShaderTranslator](https://github.com/ConfettiFX/The-Forge/blob/master/Screenshots/ConfettiShaderTranslator.png)
+
 3.    C# UI is available at `Common_3\ThirdParty\OpenSource\hlslparser\UI\HLSLParser\HLSLParser.sln`
 
 4. Command line interface - executables is available at `Common_3\ThirdParty\OpenSource\hlslparser\Release\Parser.exe`:
