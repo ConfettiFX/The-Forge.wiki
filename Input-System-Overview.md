@@ -12,11 +12,6 @@ All functions inside should be self-explanatory.
 ## **Design Goal**
 Abstract away input devices so the users of the input system don't have to worry about whether the input is coming from a mouse or a gamepad or touch, ... They define a binding when creating the input action and this binding will automatically map to various input devices. There should be no need to use different code paths for each input device.
 
-Some examples of built-in bindings
-- **FLOAT_LEFTSTICK** - Maps to left stick on gamepads, mouse delta, virtual touch left joystick
-- **BUTTON_SOUTH**    - Maps to A/X on gamepads, left mouse button
-- **GESTURE_PINCH**   - Maps to the pinch gesture on iOS devices. Currently not supported on other devices
-
 ## **Code Examples**
 ```
 // Moving camera using right stick
@@ -50,6 +45,98 @@ InputActionDesc actionDesc =
 };
 addInputAction(&actionDesc);
 ```
+
+## **All Built-in bindings**
+### Float (1D / 2D / 3D values)
+- **FLOAT_LEFTSTICK**
+  - 2D value from -1 to 1
+  - Gamepads - Left joystick
+  - Mouse - Mouse raw delta
+  - Touch - Virtual Right joystick
+- **FLOAT_RIGHTSTICK**
+  - 2D value from -1 to 1
+  - Gamepads - Right joystick
+  - Keyboard - WASD
+  - Touch - Virtual Right joystick
+- **FLOAT_L2**
+  - 1D value from 0 to 1
+  - Gamepads - Left trigger
+- **FLOAT_R2**
+  - 1D value from 0 to 1
+  - Gamepads - Right trigger
+- **FLOAT_DPAD**
+  - 2D value from -1 to 1
+  - Gamepads - DPAD vector
+  - 2D vector with the direction of the triggered DPAD buttons
+    - LEFT, DOWN = Vector2(-1, -1)
+    - LEFT, UP = Vector2(-1, 1)
+    - RIGHT, DOWN = Vector2(1, -1)
+    - RIGHT, UP = Vector2(1, 1)
+    - LEFT = Vector2(-1, 0)
+    - DOWN = Vector2(0, -1)
+    - RIGHT = Vector2(1, 0)
+    - UP = Vector2(0, 1)
+    - All released = Vector2(0, 0)
+### Buttons (true / false)
+- **BUTTON_DPAD_LEFT**
+  - Gamepads - DPAD Left button
+- **BUTTON_DPAD_RIGHT**
+  - Gamepads - DPAD Right button
+- **BUTTON_DPAD_UP**
+  - Gamepads - DPAD Up button
+- **BUTTON_DPAD_DOWN**
+  - Gamepads - DPAD Down button
+- **BUTTON_SOUTH**
+  - Gamepads - A/X 
+  - Mouse - Left button
+- **BUTTON_EAST**
+  - Gamepads - B/Circle
+- **BUTTON_WEST**
+  - Gamepads - X/Square
+- **BUTTON_NORTH**
+  - Gamepads - Y/Triangle
+  - Keyboard - Space
+- **BUTTON_L1**
+  - Gamepads - Left bumper
+- **BUTTON_R1**
+  - Gamepads - Right bumper
+- **BUTTON_L2**
+  - Gamepads - Left trigger press / release
+- **BUTTON_R2**
+  - Gamepads - Right trigger press / release
+- **BUTTON_L3**
+  - Gamepads - Left joystick press / release
+  - Keyboard - F2
+- **BUTTON_R3**
+  - Gamepads - Right joystick press / release
+  - Keyboard - F1
+- **BUTTON_HOME**
+  - Gamepads - Home button
+- **BUTTON_BACK**
+  - Keyboard - BackSpace
+- **BUTTON_FULLSCREEN**
+  - Keyboard - Alt-Enter on PC
+  - Not required on other devices
+- **BUTTON_EXIT**
+  - Keyboard - Escape
+  - Not required on other devices
+- **BUTTON_DUMP**
+  - Keyboard - F3
+- **BUTTON_ANY** - All above buttons on all supported devices
+### Gestures
+- **GESTURE_TAP**
+  - iOS Touch - Tap gesture
+  - Tap count configurable through GestureDesc (single tap, double tap, ...)
+- **GESTURE_PAN**
+  - iOS Touch - Pan gesture
+- **GESTURE_PINCH**
+  - iOS Touch - Pinch gesture
+  - Min touch count and Max touch count configurable through GestureDesc
+- **GESTURE_ROTATE**
+  - iOS Touch - Rotate gesture
+- **GESTURE_LONG_PRESS**
+  - iOS Touch - Long press gesture
+  - Press duration configurable through GestureDesc
 
 ## **TODO**
 - User-defined input bindings
