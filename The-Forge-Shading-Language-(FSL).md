@@ -1,3 +1,4 @@
+# ForgeShadingLanguage (FSL)
 The purpose of FSL is to provide a single shader syntax from which hlsl/pssl/vk-glsl/metal shader code shader code can be generated. The syntax is largely identical to hlsl, with differences in the
 shader entry and resource declarations.
 Whenever possible we make use of simple macros. For more complex modifications, a python script is used (Common_3/Tools/ForgeShadingLanguage/fsl.py).  
@@ -45,6 +46,38 @@ float4 PS_MAIN( VSOutput In )
     RETURN(color);
 }
 ```
+
+## Specialization/Function constants(Vulkan and Metal only)
+These constants get baked into the micro-code during pipeline creation time so the performance is identical to using a macro without
+any of the downsides of macros (too many shader variations increasing the size of the build).
+
+Good read on Specialization constants. Same things apply to function constants on Metal
+https://arm-software.github.io/vulkan_best_practice_for_mobile_developers/samples/performance/specialization_constants/specialization_constants_tutorial.html
+
+Declared at global scope using SHADER_CONSTANT macro. Used as any regular variable after declaration
+
+Macro arguments:
+```
+#define SHADER_CONSTANT(INDEX, TYPE, NAME, VALUE)
+```
+Example usage:
+```
+SHADER_CONSTANT(0, uint, gRenderMode, 0);
+// Vulkan - layout (constant_id = 0) const uint gRenderMode = 0;
+// Metal  - constant uint gRenderMode [[function_constant(0)]];
+// Others - const uint gRenderMode = 0;
+
+void main()
+{
+    // Can be used like regular variables in shader code
+    if (gRenderMode == 1)
+    {
+        // 
+    }
+}
+```
+
+NOTE: Unlike Vulkan, Metal does not provide a way to initialize function constants to default value. So all required function constants need to be passed through ShaderLoadDesc/BinaryShaderDesc when creating the shader
 
 ## Matrices
 FSL matrices are column major.
@@ -290,8 +323,7 @@ GLES:       (Can only be compiled during runtime)
 ### Visual Studio
 A custom buid dependency is defined in `Common_3/Tools/ForgeShadingLanguage/VS/fsl.target`.
 Once added to a project, any added *.fsl is assigned the `<FSLShader>` item type.
-Using the project or file property pages, the target language and output directories can be configured.  
-To add the build customization right-click the project in VS and choose "Build Dependencies" -> "Build Customizations..." -> "Find Existing..." and choose the fsl.target file. The customization can than be enabled per-project from the same menu.
+Using the project or file property pages, the target language and output directories can be configured.
 ### XCode
 For XCode, we use a custom build rule for *.fsl resources and directly generate the metal shaders
 into the the target package.
