@@ -10,8 +10,6 @@ The syntax is generally similar to hlsl, with some modifications intended to mak
 the code as necessary.
 For development we recommend to setup and use as many target compilers as possible.
 
-* insert a note about ABS and other platforms (srts) ?
-
 FSL supports vertex, pixel, compute and tessellation shaders (control and evaluation stages).
 Entry functions are declared using the
 ```
@@ -47,6 +45,55 @@ float4 PS_MAIN( VSOutput In )
 }
 ```
 
+## Shader Reload
+Shaders are built offline and only the binaries are loading by the application.  
+The unit tests have a "Reload Shaders" button which when triggered will reload the shader binaries.  
+See the [ReloadServer](#ReloadServer) section for more details.
+
+## Binary Declarations
+### Syntax
+Binary declarations map to individual output binaries and use the following syntax:
+```
+#frag myshader.frag
+// src here
+#end
+```
+Binary declarations need to be declared in the top-level fsl src file, but can be located anywhere in that file.  
+The generator will collect these and preprocess them roughly as follows:
+
+```
+#ifdef myshader_frag
+// src here
+#endif
+```
+This allows to have a single file with all binary declarations using includes, or for example the following:
+
+```
+float4 PS_MAIN( )
+{
+#frag myshader_red.frag
+    float4 color = float4(1,0,0,1);
+#end
+#frag myshader_green.frag
+    float4 color = float4(0,1,0,1);
+#end
+    RETURN(color);
+}
+```
+
+### Feature Flags
+Feature flags can be added to binary declarations to enable the following features:
+```
+FT_PRIM_ID     // necessary for use of SV_PrimitiveID
+FT_RAYTRACING  // enables ray query extensions/headers and necessary msl/spirv/hlsl targets
+FT_VRS         // Variable Rate Shading
+FT_MULTIVIEW   // necessary for multiview rendering for VR
+```
+They are inserted into the declaration as follows:
+```
+#frag FT_PRIMT_ID FT_MULTIVIEW myshader.frag
+```
+
 ## Specialization/Function constants(Vulkan and Metal only)
 These constants get baked into the micro-code during pipeline creation time so the performance is identical to using a macro without
 any of the downsides of macros (too many shader variations increasing the size of the build).
@@ -78,6 +125,16 @@ void main()
 ```
 
 NOTE: Unlike Vulkan, Metal does not provide a way to initialize function constants to default value. So all required function constants need to be passed through ShaderLoadDesc/BinaryShaderDesc when creating the shader
+
+## Parameter Modifiers
+Function parameters can be annotated using in/out/inout:
+```
+void fn( 
+    in(float) param_in,
+    out(float) param_out,
+    inout(float) param_inout
+    ) {}
+```
 
 ## Matrices
 FSL matrices are column major.
@@ -296,12 +353,12 @@ val = QuadReadAcrossX(j);
 ```
 
 ## Integration and python tool
-FSL is integrate into our Visual Studio, XCode and CodeLite projects.
+FSL is integrated into our Visual Studio, XCode and CodeLite projects.
 The generator tool can also be called directly:
 ```
-usage: fsl.py [-h] -d DESTINATION -b BINARYDESTINATION
+usage: fsl.py [-h] -d DESTINATION -b BINARYDESTINATION [-i INTERMEDIATEDESTINATION]
               [-l {DIRECT3D11,DIRECT3D12,METAL,ORBIS,PROSPERO,SCARLETT,VULKAN,XBOX,GLES} [{DIRECT3D11,DIRECT3D12,METAL,ORBIS,PROSPERO,SCARLETT,VULKAN,XBOX,GLES} ...]]
-              [--verbose] [--compile] [--rootSignature ROOTSIGNATURE]
+              [--verbose] [--compile] [--rootSignature ROOTSIGNATURE] [--cache=args] [--shaderServerPort PORT]
               fsl_input
 ```
 If compilation is requested, the tool will attempt to locate appropirate compilers using env variables:
@@ -323,12 +380,12 @@ GLES:       (Can only be compiled during runtime)
 ### Visual Studio
 A custom buid dependency is defined in `Common_3/Tools/ForgeShadingLanguage/VS/fsl.target`.
 Once added to a project, any added *.fsl is assigned the `<FSLShader>` item type.
-Using the project or file property pages, the target language and output directories can be configured.
+To add the build customization right-click the project in VS and choose "Build Dependencies" -> "Build Customizations..." -> "Find Existing..." and choose the fsl.target file. The customization can than be enabled per-project from the same menu.
 ### XCode
 For XCode, we use a custom build rule for *.fsl resources and directly generate the metal shaders
-into the the target package.
+into the the target package. You can find this in a shell script in the `Build Phases` section of the XCode project settings.
 ### CodeLite
-For codelite we use custom makefile additions.
+For codelite we use custom makefile additions. You can find this in the `Customize -> Custom Makefile Rules` section of the Codelite project settings.
 
 For further examples, please consult our Unit Test shader code.
 
@@ -336,3 +393,98 @@ For further examples, please consult our Unit Test shader code.
 We aimed to handle includes on our own as much as possible to reduce the need for compiler include handlers.
 A notable case was dxc, where our generated shaders would compile and run just fine,
 but hlsl::Exceptions were being thrown from IDxcCompiler::Compile() which originated from the clang ast parse.
+
+# ReloadServer
+ReloadServer allows you to dynamically recompile FSL shaders at runtime by clicking the `Reload shaders` button in the Debug UI. It works by running a socket server on the host PC that is waiting for the device to send a shader recompile request.
+Upon receiving this request, ReloadServer only recompiles shaders that have been modified for the requested projecct, and sends them back to the device where they are reloaded after being received. In the case of a compilation/connection error,
+the message will be printed to the device logs so that the issue can quickly be inspected.
+
+## How to use ReloadServer
+ReloadServer is intended to work automatically, and will at most require the user to run a script once per session in order to use it.
+It is already integrated into all of our projects on all platforms, so no setup is required. See [Manually running ReloadServer](#manually-running-ReloadServer) for details on how to integrate ReloadServer into a new project.
+
+### PC
+ReloadServer is run automatically on PC during App init, and killed during App exit. There is no input required from the user, it works completely automatically.
+
+### Console/Mobile
+For Console/Mobile projects, ReloadServer must be run manually on the host PC in order to allow dynamic recompilation of shaders on the device. See [Manually running ReloadServer](#manually-running-ReloadServer) for details on how to run the server manually.
+
+The basic workflow is as follows:
+1. (Non-PC only) Run `Common_3/Tools/ReloadServer/ReloadServer.sh` or `ReloadServer.bat` in a terminal
+2. Run `App`
+3. Modify FSL file
+4. Click `Reload shaders` button
+5. (if success) Observe updated shaders in `App`<br>
+   (if failure) Error is printed in `App` logs
+
+## Configuring ReloadServer
+ReloadServer has only one configuration option - the server port. The default port is 6543. The port can also be configured in the following ways:
+
+### Visual Studio
+You can configure ReloadServer port using the `DevicePort` option in the `FSLShader` IDE configuration panel of your project settings. If `DevicePort` is empty, then the default port is used.
+
+### XCode/CodeLite
+On XCode/CodeLite, ReloadServer can be configured via the invocation of `fsl.py` in the build script located in the project settings. If no port is provided, then the default port is used. See [fsl.py integration](#integration-and-python-tool) for details.
+
+
+## Platform details
+
+### Android
+ReloadServer on Android uses `adb reverse tcp:PORT tcp:PORT` in order to forward recompile requests from the device to the host PC via the USB cable, which avoids requiring a network connection. This is done automatically and requires no user input.
+
+### iOS
+ReloadServer on iOS requires the device to be connected to the same network as the host PC on which the ReloadServer daemon is running.
+
+### Switch
+ReloadServer on Switch requires the device to be connected to the same network as the host PC on which the ReloadServer daemon is running.
+
+### PS4
+See `PS4/ReloadServer.md`.
+
+### Xbox
+See `Xbox/ReloadServer.md`.
+
+
+## Manually running ReloadServer
+
+### Batch/shell script
+ReloadServer can easily be run manually by using the platform-specific batch/shell script located at `Common_3/Tools/ReloadServer`.
+
+#### Windows
+```
+.\Common_3\Tools\ForgeShadingLanguage\server\ReloadServer.bat
+```
+#### MacOS/Linux
+```
+./Common_3/Tools/ReloadServer/ReloadServer.sh
+```
+
+### Python script
+The ReloadServer python script can be run from any directory, and is located at `Common_3/Tools/ReloadServer/ReloadServer.py`.
+```
+usage: ReloadServer.py [--port PORT] [--daemon] [--kill]
+```
+- `--port PORT` - Choose port used by ReloadServer
+- `--kill` - Kill currently running ReloadServer (`--daemon` is ignored if this is passed)
+- `--daemon` - Run ReloadServer as a daemon process instead of directly in the terminal
+
+Only one server will ever be run on a given port (regardless if running as daemon process or not). 
+If there is already a server running on the given port, the server script will print a message and exit instead of running another server on that port. 
+This can be useful when debugging potential issues.
+
+
+## ReloadServer errors and debugging
+When an error occurs during shader recompilation, the error message is sent to 3 different locations:
+1. Printed to `stdout` in `ReloadServer.py` script - useful for debugging when running directly from terminal
+2. Written to `server-log.txt` next to `ReloadServer.py` - useful for debugging the daemon process
+3. Sent to `App` and printed to device/IDE logs - useful for debugging errors in shader code
+
+This error message can be one of two things:
+1. Generic error message returned by `ReloadServer.py` (i.e. path sent by device does not exist).
+2. Shader compile error returned by `fsl.py`. In this case the entire output `stdout` is the error message.
+
+ReloadServer is designed to be as fast and responsive as possible, so errors in shader compilation do not cause `App` to stop running. 
+The reasoning is that compiling/running `App` might take very long, whereas fixing ReloadServer issues can be done very quickly (and maybe can be done several times before `App` can restart even once).
+In the case of every failure, ReloadServer prints a detailed message to the `App` logs about what might have gone wrong and how to fix it, which the developer can use to fix the issue (often in much less time than it takes to restart `App`). The following most common issues can all quickly be fixed by glancing at device logs:
+- User programming error in shader code (most commonly a typo)
+- ReloadServer is not running when requesting shader recompile (usually only on XCode/Codelite where it needs to be run manually)
