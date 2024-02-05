@@ -1,5 +1,4 @@
 
-
 ## Summary
 
 - [GPU Configuration system](#GPU-Configuration-system)
@@ -26,7 +25,7 @@ Our configuration system allows to:
 What it is not:
 
 - A full feature configuration system you see in most game, ex: **Graphic Settings** panel
-- TheForge is mainly designed to deal with hardware features, his goal is not to manage the specific settings of your application.
+- A system to manage the specific settings of your application.
 
 ![](<./img/gpuConf.jpg>)
 
@@ -198,12 +197,6 @@ END_USER_SETTINGS;
 
 This will set the **EnableAOIT** variable to 1 if the hardware supports [razterizer order views](https://learn.microsoft.com/en-us/windows/win32/direct3d11/rasterizer-order-views)
 
-### Open questions
-
-- Should we use \<VendorID\> or their string literals?
-- Should we add || and && operator for configuring rule?
-  - currently "," can be used as && operator
-- Should we add the possibility to configure which graphic API we want to use?
 
 ### List of available properties
 
