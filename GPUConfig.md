@@ -167,6 +167,26 @@ END_GPU_SETTINGS;
 
 This will set the maximum size of the **rootSignature** to 64x32bits DWORD on nvidia, and 13 on AMD graphic card. It will also disable tessellation shader on ARM system.
 
+
+### Texture format
+
+It's possible to remove certain texture capability.
+If your code support it, you can then change your texture format at runtime.
+One usecase is changing the format for shadow map on some android devices where FORMAT_CAP_LINEAR_FILTER is not properly supported.
+
+```
+BEGIN_TEXTURE_FORMAT;
+D32_SFLOAT; vendorID == 0x10de; +FORMAT_CAP_LINEAR_FILTER;
+R16G16B16A16_UNORM; vendorID == 0x10de; -FORMAT_CAP_READ_WRITE;
+R32G32B32A32_SFLOAT; vendorID == 0x10de; -FORMAT_CAP_LINEAR_FILTER;
+R32G32_SFLOAT; vendorID == 0x10de; -FORMAT_CAP_LINEAR_FILTER;
+R32_SFLOAT; vendorID == 0x10de; -FORMAT_CAP_LINEAR_FILTER;
+END_TEXTURE_FORMAT;
+```
+
+the synthax is the following one:
+*\<textureformat\>; \<property\> \<comparator\> \<comparisonValue\>, ... ; \<+or-\>\<FormatCapability\>*
+
 ### User Extended Settings
 
 It's possible to set application wide settings using gpu.cfg. First you will need to register your settings by filling the **ExtendedSettings** attribute of your **RendererDesc** instance. You will have to provide a string literal and an integer variable to store the setting's value:
