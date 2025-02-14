@@ -1,4 +1,4 @@
-# **Forge Shader Language (FSL) Guide**
+# **Forge Shader Language 2 (FSL 2) Guide**
 
 ## **Introduction**
 
@@ -6,7 +6,7 @@ Modern games are aiming to launch on as many platforms as possible at once to re
 
 To streamline the development of shaders, a cross-platform shader system is necessary to compile and run on a wide range of platforms originating from one shader source file.
 
-The Forge Shader Language (FSL) is a system that can generate shaders for PC, macOS, iOS/Android, all major consoles (XBox, Playstation, Switch), and Steam Deck platforms.
+The Forge Shader Language (FSL 2) is a system that can generate shaders for PC, macOS, iOS/Android, all major consoles (XBox, Playstation, Switch), and Steam Deck platforms.
 
 The FSL translator is an external tool to existing compilers such as DXC and other platform specific compilers.
 
@@ -18,7 +18,7 @@ To be able to circumvent broken and inefficient compilers, the FSL translator ca
 
 Integrating a new platform with a new native shader compiler or adding support for newly released features to existing platforms can be done with very little effort, compared to an approach of adding a new shader language/feature to DXC and/or SPIR-V.
 
-FSL is designed to be integrated into existing build systems, and can invoked as a pre build step, which can be integrated in visual studio or xcode or any build system. FSL IDE integration is implemented on projects inside of TheForge.
+FSL 2 is designed to be integrated into existing build systems, and can invoked as a pre build step, which can be integrated in visual studio or xcode or any build system. FSL IDE integration is implemented on projects inside of TheForge.
 
 ### **Manual Cross-Platform Shader Maintenance**
 
@@ -30,29 +30,29 @@ Maintaining separate shaders to target different languages can be achieved for s
 
 ### **System overview**
 
-The purpose of FSL is to allow the creation of a single shader source file that is used to generate native hlsl/pssl/vk-glsl/metal shader code and can also seamlessly integrate with C++, reducing the iteration time and overall development cost for all platforms.
+The purpose of FSL 2 is to allow the creation of a single shader source file that is used to generate native hlsl/pssl/vk-glsl/metal shader code and can also seamlessly integrate with C++, reducing the iteration time and overall development cost for all platforms.
 
-> FSL supports vertex, pixel, and compute shaders.
+> FSL 2 supports vertex, pixel, and compute shaders.
 
-The Forge Framework alongside FSL unifies the root signature, eliminating the need to manage them from C++.
+The Forge Framework alongside FSL 2 unifies the root signature, eliminating the need to manage them from C++.
 
 There is only one graphics and one compute root signature shared across all shaders in a given project. This improves performance by reducing the number of costly runtime root signature switches and avoids the complexity of multiple shader pipelines having to manage their own root signatures. It also allows the same descriptor sets to be shared between different graphics and compute pipelines.
 
 This unified approach streamlines the shader resource management process, improving both performance and code maintainability.
 
-A central enhancement in FSL is the introduction of the global Shader Resource Table (SRT), which eliminates the need for runtime shader reflection and facilitates the efficient linkage of shader resources to C++ code by declaring resources in a consistent manner for both shader code and C++ code.
+A central enhancement in FSL 2 over FSL is the introduction of the global Shader Resource Table (SRT), which eliminates the need for runtime shader reflection and facilitates the efficient linkage of shader resources to C++ code by declaring resources in a consistent manner for both shader code and C++ code.
 
-This guide is explores FSL, the underlying principles of the SRT system, how resources are declared in FSL, and how these resources are integrated with C++ code.
+This guide is explores FSL 2, the underlying principles of the SRT system, how resources are declared in FSL, and how these resources are integrated with C++ code.
 
 Will also explain the macros that drive this system and highlight an advanced use case demonstrating how these features can be leveraged for complex shader workflows.
 
-## FSL Syntax
+## FSL 2 Syntax
 
-FSL syntax is generally kept close to hlsl, with some modifications added to top to increase functionality.
+FSL 2 syntax is generally kept close to hlsl, with some modifications added to top to increase functionality.
 
 We define a range of macros to both ease code transformation and let the preprocessor handle the necessary modifications.
 
->FSL macros are all uppercase letter separated by underscores
+>FSL 2 macros are all uppercase letter separated by underscores
 
 >Macro usage should span a single line.
 
@@ -106,7 +106,7 @@ Shaders which do not return a value need to have the **RETURN** macro without pa
 
 ### Parameter Modifiers
 
-FSL supports the usual **in**, **out** and **inout** type modifiers, to allow pass by reference semantics
+FSL 2 supports the usual **in**, **out** and **inout** type modifiers, to allow pass by reference semantics
 
 ```
 void fn( in(float) param_in,  out(float) param_out,  inout(float) param_inout ) 
@@ -118,7 +118,7 @@ In this example the function *fn*, takes as parameter the float *param_in* as re
 
 ### Vectors and Matrices
 
-FSL matrices are column major.
+FSL 2 matrices are column major.
 
 Matrices declared inside constant buffers, or structure buffers are initialized from memory in column major order.  
 
@@ -165,7 +165,7 @@ Create a vector of 4 floats named *color*, initializing all them to 1.
 
 ### **Shader Resource Table (SRT)**
 
-The **Shader Resource Table (SRT)** in FSL serves as a global registry that defines all the shader resources for an application.
+The **Shader Resource Table (SRT)** in FSL 2 serves as a global registry that defines all the shader resources for an application.
 These resources are grouped into sets, each corresponding to how often they get updated, and this is calculated at compile time.
 
 The SRT system enables a consistent method for declaring and managing resources, and eliminates the need for overhead of runtime reflection.
@@ -551,7 +551,7 @@ and they do not require management in C++ code:
 
 ### Sampling Textures
 
-FSL texture are fundamentally split between 2 categories :
+FSL 2 texture are fundamentally split between 2 categories :
 
 1 - Readonly types for sampling  
 * **Tex#D**, **Tex#DArray**, **Tex2DMS**, **TexCube**, **Depth2D**, **Depth2DMS**
@@ -696,7 +696,7 @@ This is a compute shader entry function that takes an unisgned integer named *gr
 
 ### Binary Declarations
 
-Some shaders may use features not available on all devices. FSL automatically compiles different shader variants for each unique feature set and creates a single unified binary that contains within the binaries of all of the variants.
+Some shaders may use features not available on all devices. FSL 2 automatically compiles different shader variants for each unique feature set and creates a single unified binary that contains within the binaries of all of the variants.
 
 This means a single "translation unit" can result in multiple binary shaders. At shader load time the correct binary will be chosen depending on the available platform/feature set.
 
