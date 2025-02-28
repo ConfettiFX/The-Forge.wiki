@@ -450,8 +450,8 @@ This approach allows us to reduce the number of descriptor sets across the proje
 
 ```
 BEGIN_SRT(SrtHairData)
-    #include "persistent_set.h"
-    #include "perframe_set.h"
+    #include "PersistentSet.h"
+    #include "PerFrameSet.h"
     BEGIN_SRT_SET(PerBatch)
         DECL_ARRAY_TEXTURES(PerBatch, Tex2D(float), gHairDirectionalLightShadowMaps, MAX_NUM_DIRECTIONAL_LIGHTS)
         DECL_CBUFFER(PerBatch, CBUFFER(DirectionalLightShadowCameras), gHairDirectionalLightShadowCameras)
@@ -469,9 +469,9 @@ END_SRT(SrtHairData)
 
 **BEGIN_SRT(SrtHairData)/END_SRT(SrtHairData)**: These macros enclose the begin and end of the SRT named *SrtHairData*.
 
-**#include "persistent_set.h"**: Include the definition of persistent resources used across multiple SRTs in the project.
+**#include "PersistentSet.h"**: Include the definition of persistent resources used across multiple SRTs in the project.
 
-**#include "perframe_set.h"**:   Include the definition of resources which get updated per frame and are used across multiple SRTs in the project.
+**#include "PerFrameSet.h"**:   Include the definition of resources which get updated per frame and are used across multiple SRTs in the project.
 
 **BEGIN_SRT_SET(PerBatch)/END_SRT_SET(PerBatch)**: 
 These macros mark the beginning and end of the set of resources that are updated per batch of draw calls.
@@ -1165,7 +1165,7 @@ In The Forge, there are 4 descriptor sets, which correspond to matching update f
 Example:
 
 ```
-/// srt.h included from FSL shader and C++
+/// Global.srt.h included from FSL shader and C++
 BEGIN_SRT(SrtData)
     BEGIN_SRT_SET(Persistent)
         DECL_TEXTURE(Persistent, Tex2D(float4), gTexture)
@@ -1194,7 +1194,7 @@ Example:
 /// C++ code :
 
 #include "../../../../Common_3/Graphics/FSL/defaults.h"
-#include "./Shaders/FSL/srt.h"
+#include "./Shaders/FSL/Global.srt.h"
 
 ...
 
