@@ -98,6 +98,21 @@ XBOX:       $(GXDKLATEST)/bin/XboxOne/dxc.exe
 SCARLETT:   $(GXDKLATEST)/bin/Scarlett/dxc.exe
 ```
 
+### Static Analaysis :
+On some of the platforms (Orbis, Prospero, Xbox) a static analysis step is run after compilation. 
+
+`Occupancy: [theoretical]/[max] VGPR: [max live]([requested])/[max] SGPR: [max live]([requested])/[max] LDS: [used] Scratch: [used]`
+
+The sections analyze in order:
+- SIMD Occupancy
+- Vector General Purpose Register (VGPR) Usage
+- Scalar General Purpose Register (SGPR) Usage
+- Local Data Share (LDS) Usage
+- Scratch Memory (GDS) Usage
+
+The analysis of register usage (VGPR/SGPR) differentiates between the maximum number of live registers for any instruction and the number of registers requested for the shader. It does not account for allocation granularity.
+
+To warn of spilling, an error occurs during compilation if any scratch memory is used.
 
 # ReloadServer
 
